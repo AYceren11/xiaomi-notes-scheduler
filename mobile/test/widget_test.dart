@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/main.dart';
+import 'package:mobile/viewmodels/admin_viewmodel.dart';
 import 'package:mobile/viewmodels/auth_viewmodel.dart';
 import 'package:mobile/viewmodels/notes_viewmodel.dart';
 import 'package:mobile/viewmodels/scheduler_viewmodel.dart';
@@ -15,6 +16,7 @@ void main() {
           ChangeNotifierProvider(create: (_) => NotesViewModel()),
           ChangeNotifierProvider(create: (_) => TasksViewModel()),
           ChangeNotifierProvider(create: (_) => SchedulerViewModel()),
+          ChangeNotifierProvider(create: (_) => AdminViewModel()),
         ],
         child: const XiaomiNotesApp(),
       ),

@@ -25,5 +25,6 @@
 *.iml
 .vscode/
 
-# Backups
+# Backups & Local Video Exports
 *_yedek.*
+videos/
