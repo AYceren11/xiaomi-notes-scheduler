@@ -16,6 +16,7 @@ import '../theme/app_theme.dart';
 import '../viewmodels/notes_viewmodel.dart';
 import '../viewmodels/tasks_viewmodel.dart';
 import 'drawing_screen.dart';
+import 'mind_map_screen.dart';
 
 class NoteEditorScreen extends StatefulWidget {
   final Note? note;
@@ -256,7 +257,22 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     }
   }
 
-  // --- Drawing ---
+  // --- Mind Map & Drawing ---
+  Future<void> _openMindMap() async {
+    final result = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MindMapScreen(
+          initialMindMapJson: _mindMapData,
+          defaultRootTitle: _titleController.text.trim(),
+        ),
+      ),
+    );
+    if (result != null && mounted) {
+      setState(() => _mindMapData = result.isEmpty ? null : result);
+    }
+  }
+
   Future<void> _openDrawing() async {
     final result = await Navigator.push<String>(
       context,
@@ -572,6 +588,15 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                         onPressed: _togglePlayAudio,
                         onDeleted: () => setState(() => _audioUrl = null),
                       ),
+                    if (_mindMapData != null && _mindMapData!.isNotEmpty)
+                      InputChip(
+                        backgroundColor: Colors.indigo.shade50,
+                        avatar: const Icon(Icons.account_tree, color: Colors.indigo, size: 16),
+                        label: const Text('Zihin Haritası',
+                            style: TextStyle(fontSize: 12, color: Colors.indigo)),
+                        onPressed: _openMindMap,
+                        onDeleted: () => setState(() => _mindMapData = null),
+                      ),
                     if (_drawingData != null && _drawingData!.isNotEmpty)
                       InputChip(
                         backgroundColor: Colors.pink.shade50,
@@ -646,6 +671,12 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                       label: 'Çizim',
                       color: Colors.pink,
                       onTap: _openDrawing,
+                    ),
+                    _toolButton(
+                      icon: Icons.account_tree_outlined,
+                      label: 'Zihin Haritası',
+                      color: Colors.indigo,
+                      onTap: _openMindMap,
                     ),
                     _toolButton(
                       icon: Icons.task_alt,

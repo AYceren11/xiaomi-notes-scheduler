@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../services/biometric_service.dart';
+import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/admin_viewmodel.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/notes_viewmodel.dart';
 import '../viewmodels/scheduler_viewmodel.dart';
@@ -45,10 +48,66 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  void _showChangePinDialog() {
+    final formKey = GlobalKey<FormState>();
+    final pinCtrl = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Gizli Kasa PIN Değiştir'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: pinCtrl,
+            keyboardType: TextInputType.number,
+            obscureText: true,
+            maxLength: 6,
+            decoration: const InputDecoration(
+              labelText: 'Yeni PIN (4-6 haneli)',
+              border: OutlineInputBorder(),
+            ),
+            validator: (v) {
+              if (v == null || v.trim().length < 4) {
+                return 'PIN en az 4 haneli olmalıdır.';
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('İptal')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.xiaomiOrange,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              if (!formKey.currentState!.validate()) return;
+              await BiometricService().updatePin(pinCtrl.text.trim());
+              if (ctx.mounted) Navigator.pop(ctx);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Gizli Kasa PIN kodu güncellendi.'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              }
+            },
+            child: const Text('Kaydet'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _logout() async {
     context.read<NotesViewModel>().clear();
     context.read<TasksViewModel>().clear();
     context.read<SchedulerViewModel>().clear();
+    context.read<AdminViewModel>().clear();
     await context.read<AuthViewModel>().logout();
     if (mounted) {
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -65,6 +124,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // User Profile Card
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -118,6 +178,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 16),
+
+          // API Server Configuration
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -166,7 +228,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+
+          // Security & Notifications
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.pin_outlined, color: Colors.deepPurple),
+                  title: const Text('Gizli Kasa Yedek PIN Kodu'),
+                  subtitle: const Text('Varsayılan PIN: 1234 (Biyometri yoksa kullanılır)'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _showChangePinDialog,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.notifications_active_outlined, color: Colors.teal),
+                  title: const Text('Yerel Alarm / Bildirim Testi'),
+                  subtitle: const Text('Telefon bildirim izinlerini hemen test edin'),
+                  trailing: const Icon(Icons.send_outlined),
+                  onTap: () async {
+                    await NotificationService().showInstantNotification(
+                      '⏰ Xiaomi Notes & Scheduler',
+                      'Yerel alarm ve bildirimler aktif!',
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 24),
+
+          // Logout button
           SizedBox(
             height: 48,
             child: OutlinedButton.icon(

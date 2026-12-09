@@ -5,7 +5,9 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_screen.dart';
+import 'services/notification_service.dart';
 import 'theme/app_theme.dart';
+import 'viewmodels/admin_viewmodel.dart';
 import 'viewmodels/auth_viewmodel.dart';
 import 'viewmodels/notes_viewmodel.dart';
 import 'viewmodels/scheduler_viewmodel.dart';
@@ -14,6 +16,7 @@ import 'viewmodels/tasks_viewmodel.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('tr_TR', null);
+  await NotificationService().init();
 
   runApp(
     MultiProvider(
@@ -22,6 +25,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => NotesViewModel()),
         ChangeNotifierProvider(create: (_) => TasksViewModel()),
         ChangeNotifierProvider(create: (_) => SchedulerViewModel()),
+        ChangeNotifierProvider(create: (_) => AdminViewModel()),
       ],
       child: const XiaomiNotesApp(),
     ),

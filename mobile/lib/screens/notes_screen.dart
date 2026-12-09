@@ -10,6 +10,7 @@ import '../widgets/miui_search_bar.dart';
 import '../widgets/note_card.dart';
 import 'note_editor_screen.dart';
 import 'settings_screen.dart';
+import 'vault_screen.dart';
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
@@ -140,6 +141,14 @@ class _NotesScreenState extends State<NotesScreen> {
             tooltip: vm.isMasonryGrid ? 'Liste Görünümü' : 'Masonry Izgara',
             icon: Icon(vm.isMasonryGrid ? Icons.view_agenda_outlined : Icons.dashboard_outlined),
             onPressed: vm.toggleViewMode,
+          ),
+          IconButton(
+            tooltip: 'Gizli Kasa (Biyometrik)',
+            icon: const Icon(Icons.lock_outline, color: Colors.deepPurple),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const VaultScreen()),
+            ),
           ),
           IconButton(
             tooltip: 'Ayarlar',
