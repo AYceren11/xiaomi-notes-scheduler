@@ -5,10 +5,12 @@ import '../models/schedule_item.dart';
 import '../models/task_item.dart';
 import '../services/api_service.dart';
 import '../services/external_api_service.dart';
+import '../services/notification_service.dart';
 
 class SchedulerViewModel extends ChangeNotifier {
   final ApiService _api = ApiService();
   final ExternalApiService _external = ExternalApiService();
+  final NotificationService _notifications = NotificationService();
 
   DateTime _selectedDate = DateTime.now();
   DateTime _focusedDay = DateTime.now();
@@ -116,7 +118,8 @@ class SchedulerViewModel extends ChangeNotifier {
         reminderMinutes: reminderMinutes,
         colorCode: colorCode,
       );
-      await _api.createSchedule(item);
+      final created = await _api.createSchedule(item);
+      await _notifications.scheduleEventReminder(created);
       await loadAll();
       return true;
     } catch (_) {
@@ -128,7 +131,9 @@ class SchedulerViewModel extends ChangeNotifier {
 
   Future<bool> updateSchedule(ScheduleItem item) async {
     try {
-      await _api.updateSchedule(item);
+      final updated = await _api.updateSchedule(item);
+      await _notifications.cancelReminder(updated.id);
+      await _notifications.scheduleEventReminder(updated);
       await loadAll();
       return true;
     } catch (_) {
@@ -139,10 +144,12 @@ class SchedulerViewModel extends ChangeNotifier {
   Future<void> deleteSchedule(int id) async {
     try {
       await _api.deleteSchedule(id);
+      await _notifications.cancelReminder(id);
       await loadAll();
     } catch (_) {}
   }
 
+  /// Drag-and-drop or quick-assign a TaskItem to an hour slot in the 24-hour matrix
   Future<bool> assignTaskToHour(TaskItem task, int hour, {DateTime? date}) async {
     final startStr = '${hour.toString().padLeft(2, '0')}:00';
     final endHour = hour >= 23 ? 23 : hour + 1;
@@ -161,6 +168,13 @@ class SchedulerViewModel extends ChangeNotifier {
       taskId: task.id,
       reminderMinutes: 15,
       colorCode: color,
+    );
+  }
+
+  Future<void> sendTestAlarm() async {
+    await _notifications.showInstantNotification(
+      '⏰ Xiaomi Notes & Scheduler Alarmı',
+      'Yerel bildirim ve alarm sistemi sorunsuz çalışıyor!',
     );
   }
 

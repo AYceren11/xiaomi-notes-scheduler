@@ -192,6 +192,7 @@ class _SchedulerScreenState extends State<SchedulerScreen> {
                   const SizedBox(height: 12),
                   if (tasks.isNotEmpty) ...[
                     DropdownButtonFormField<int?>(
+                      isExpanded: true,
                       initialValue: tasks.any((t) => t.id == selectedTaskId) ? selectedTaskId : null,
                       decoration: const InputDecoration(
                         labelText: 'Görevle İlişkilendir (Opsiyonel)',
@@ -377,6 +378,21 @@ class _SchedulerScreenState extends State<SchedulerScreen> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Test Alarm Bildirimi',
+            icon: const Icon(Icons.notifications_active_outlined, color: AppTheme.xiaomiOrange),
+            onPressed: () async {
+              await vm.sendTestAlarm();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Yerel alarm bildirimi gönderildi!'),
+                    backgroundColor: AppTheme.xiaomiOrange,
+                  ),
+                );
+              }
+            },
+          ),
           IconButton(
             tooltip: 'Bugüne Dön',
             icon: const Icon(Icons.today),
