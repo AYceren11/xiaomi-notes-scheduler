@@ -3,7 +3,7 @@
 **BLM4587 iOS ile Mobil Uygulama Geliştirme I (Flutter) — Dönem Projesi**  
 **Geliştirici / Proje Lideri:** Ayşe Ceren Şenel (23290973)  
 **GitHub Deposu:** [AYceren11/xiaomi-notes-scheduler](https://github.com/AYceren11/xiaomi-notes-scheduler)
-
+**Drive Linki:** [Drive]([https://github.com/AYceren11/xiaomi-notes-scheduler](https://drive.google.com/drive/folders/13EKSzI_nymKr6TDHkl6N_9fUjL3TZKAy?usp=sharing)
 ---
 
 ## 📌 Proje Genel Bakışı
